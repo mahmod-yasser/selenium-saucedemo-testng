@@ -8,8 +8,8 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 /**
- * Login coverage: TC-SD-01..15 (see TEST_CASES.md).
- * 6 test methods, 15 executions including data-provider rows.
+ * Login coverage: TC-SD-01..15 and TC-SD-49..53 (see TEST_CASES.md).
+ * 8 test methods, 20 executions including data-provider rows.
  */
 public class LoginTest extends BaseTest {
 
@@ -97,21 +97,51 @@ public class LoginTest extends BaseTest {
 
     @DataProvider(name = "protectedPages")
     public Object[][] protectedPages() {
+        // {URL path to open, path named in the guard error} — the two differ
+        // for the product-detail URL, whose error names the page without
+        // the ?id= query string.
         return new Object[][]{
-                {"/inventory.html"},        // TC-SD-13
-                {"/cart.html"},             // TC-SD-14
-                {"/checkout-step-one.html"},// TC-SD-15
+                {"/inventory.html", "/inventory.html"},               // TC-SD-13
+                {"/cart.html", "/cart.html"},                         // TC-SD-14
+                {"/checkout-step-one.html", "/checkout-step-one.html"},// TC-SD-15
+                {"/checkout-step-two.html", "/checkout-step-two.html"},// TC-SD-49
+                {"/checkout-complete.html", "/checkout-complete.html"},// TC-SD-50
+                {"/inventory-item.html?id=0", "/inventory-item.html"}, // TC-SD-51
         };
     }
 
     @Test(dataProvider = "protectedPages",
-            description = "TC-SD-13..15 Direct URL access while logged out redirects to login with error")
-    public void directAccessWhileLoggedOut(String path) {
+            description = "TC-SD-13..15/49..51 Direct URL access while logged out redirects to login with error")
+    public void directAccessWhileLoggedOut(String path, String pathInError) {
         LoginPage login = new LoginPage(driver).openUrl(BASE_URL + path);
         Assert.assertTrue(login.errorText()
-                        .contains("You can only access '" + path + "' when you are logged in"),
+                        .contains("You can only access '" + pathInError + "' when you are logged in"),
                 "Logged-out access error expected for " + path);
         Assert.assertTrue(login.isLoginButtonDisplayed(),
                 "Should be redirected to the login page for " + path);
+    }
+
+    @Test(description = "TC-SD-52 Correct login succeeds after a wrong-password error")
+    public void loginSucceedsAfterError() {
+        LoginPage login = new LoginPage(driver).open();
+        login.login(STANDARD_USER, "wrong_password");
+        Assert.assertTrue(login.errorText().contains("Username and password do not match"),
+                "Mismatch error expected on the first attempt");
+
+        login.login(STANDARD_USER, PASSWORD);
+        InventoryPage inventory = new InventoryPage(driver);
+        Assert.assertTrue(inventory.isLoaded(),
+                "Retrying with the correct password should land on Products");
+        Assert.assertEquals(inventory.productCount(), 6);
+        Assert.assertTrue(driver.getCurrentUrl().endsWith("/inventory.html"));
+    }
+
+    @Test(description = "TC-SD-53 Username is case-sensitive (uppercase is rejected)")
+    public void usernameIsCaseSensitive() {
+        LoginPage login = new LoginPage(driver).open();
+        login.login("STANDARD_USER", PASSWORD);
+        Assert.assertTrue(login.errorText().contains("Username and password do not match"),
+                "Uppercase username should be rejected as a mismatch");
+        Assert.assertTrue(login.isLoginButtonDisplayed(), "Should stay on the login page");
     }
 }

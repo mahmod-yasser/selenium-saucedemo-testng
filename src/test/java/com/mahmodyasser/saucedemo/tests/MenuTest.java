@@ -11,7 +11,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Burger-menu coverage: TC-SD-44..48 (see TEST_CASES.md). 5 test methods.
+ * Burger-menu coverage: TC-SD-44..48 and TC-SD-67 (see TEST_CASES.md).
+ * 6 test methods, 6 executions.
  */
 public class MenuTest extends BaseTest {
 
@@ -78,5 +79,22 @@ public class MenuTest extends BaseTest {
                 By.className("shopping_cart_badge")));
         Assert.assertFalse(inventory.hasCartBadge(),
                 "Badge should be gone after Reset App State");
+    }
+
+    @Test(description = "TC-SD-67 Logout invalidates the session (direct inventory URL is guarded again)")
+    public void logoutInvalidatesSession() {
+        loginAsStandardUser();
+        MenuPage menu = new MenuPage(driver);
+        menu.openMenu();
+        menu.clickLogout();
+        Assert.assertTrue(new LoginPage(driver).isLoginButtonDisplayed(),
+                "Logout should show the login form again");
+
+        LoginPage login = new LoginPage(driver).openUrl(BASE_URL + "/inventory.html");
+        Assert.assertTrue(login.errorText()
+                        .contains("You can only access '/inventory.html' when you are logged in"),
+                "Inventory should be guarded again after logout");
+        Assert.assertTrue(login.isLoginButtonDisplayed(),
+                "Should be redirected to the login page after logout");
     }
 }

@@ -14,6 +14,11 @@ public class ProductDetailPage {
     private static final By DESCRIPTION = By.className("inventory_details_desc");
     private static final By PRICE = By.className("inventory_details_price");
     private static final By BACK_BUTTON = By.id("back-to-products");
+    // The detail page has a single cart button whose label flips between
+    // "Add to cart" and "Remove"; locate it by that label.
+    private static final By ADD_BUTTON = By.xpath("//button[normalize-space()='Add to cart']");
+    private static final By REMOVE_BUTTON = By.xpath("//button[normalize-space()='Remove']");
+    private static final By CART_BADGE = By.className("shopping_cart_badge");
 
     private final WebDriver driver;
     private final WebDriverWait wait;
@@ -34,6 +39,29 @@ public class ProductDetailPage {
     public double price() {
         String text = wait.until(ExpectedConditions.visibilityOfElementLocated(PRICE)).getText();
         return Double.parseDouble(text.replace("$", ""));
+    }
+
+    public void addToCart() {
+        wait.until(ExpectedConditions.elementToBeClickable(ADD_BUTTON)).click();
+    }
+
+    public void removeFromCart() {
+        wait.until(ExpectedConditions.elementToBeClickable(REMOVE_BUTTON)).click();
+    }
+
+    /** True when the detail button reads "Remove" (product already in cart). */
+    public boolean isRemoveButtonShown() {
+        return !driver.findElements(REMOVE_BUTTON).isEmpty();
+    }
+
+    /** Badge text, or "0" when no badge is rendered (empty cart). */
+    public String cartBadge() {
+        var badges = driver.findElements(CART_BADGE);
+        return badges.isEmpty() ? "0" : badges.get(0).getText();
+    }
+
+    public boolean hasCartBadge() {
+        return !driver.findElements(CART_BADGE).isEmpty();
     }
 
     /** "Back to products" returns to the inventory list. */

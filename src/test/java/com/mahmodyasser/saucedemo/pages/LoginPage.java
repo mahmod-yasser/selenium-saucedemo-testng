@@ -37,8 +37,14 @@ public class LoginPage {
     }
 
     public void login(String username, String password) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME)).sendKeys(username);
-        driver.findElement(PASSWORD).sendKeys(password);
+        // Clear first so retrying after a failed attempt replaces the
+        // previously typed values instead of appending to them.
+        var usernameField = wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME));
+        usernameField.clear();
+        usernameField.sendKeys(username);
+        var passwordField = driver.findElement(PASSWORD);
+        passwordField.clear();
+        passwordField.sendKeys(password);
         driver.findElement(LOGIN_BUTTON).click();
     }
 

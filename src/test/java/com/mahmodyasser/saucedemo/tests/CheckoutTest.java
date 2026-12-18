@@ -8,9 +8,11 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import java.util.List;
+
 /**
- * Checkout coverage: TC-SD-36..43 (see TEST_CASES.md).
- * 6 test methods, 8 executions including data-provider rows.
+ * Checkout coverage: TC-SD-36..43 and TC-SD-62..66 (see TEST_CASES.md).
+ * 8 test methods, 13 executions including data-provider rows.
  * Tax on the overview page is 8% of the item total, rounded to cents.
  */
 public class CheckoutTest extends BaseTest {
@@ -120,5 +122,84 @@ public class CheckoutTest extends BaseTest {
 
         checkout.finish();
         Assert.assertEquals(checkout.completeHeader(), "Thank you for your order!");
+    }
+
+    /**
+     * Varied carts for the overview: each row is a distinct basket whose
+     * 8% tax exercises a different cent-rounding case. The overview line
+     * items (names, prices, quantities) are asserted as well as the totals.
+     */
+    @DataProvider(name = "overviewCarts")
+    public Object[][] overviewCarts() {
+        return new Object[][]{
+                // TC-SD-62 cheapest single item: 7.99, tax 0.6392 -> 0.64
+                {List.of("sauce-labs-onesie"),
+                        List.of("Sauce Labs Onesie"), List.of(7.99),
+                        7.99, 0.64, 8.63},
+                // TC-SD-63 two items: 9.99 + 49.99 = 59.98, tax 4.7984 -> 4.80
+                {List.of("sauce-labs-bike-light", "sauce-labs-fleece-jacket"),
+                        List.of("Sauce Labs Bike Light", "Sauce Labs Fleece Jacket"),
+                        List.of(9.99, 49.99),
+                        59.98, 4.80, 64.78},
+                // TC-SD-64 equal-price pair: 15.99 + 15.99 = 31.98, tax 2.5584 -> 2.56
+                {List.of("sauce-labs-bolt-t-shirt", "test.allthethings()-t-shirt-(red)"),
+                        List.of("Sauce Labs Bolt T-Shirt", "Test.allTheThings() T-Shirt (Red)"),
+                        List.of(15.99, 15.99),
+                        31.98, 2.56, 34.54},
+                // TC-SD-65 whole catalogue: 129.94, tax 10.3952 -> 10.40
+                {List.of("sauce-labs-backpack", "sauce-labs-bike-light",
+                                "sauce-labs-bolt-t-shirt", "sauce-labs-fleece-jacket",
+                                "sauce-labs-onesie", "test.allthethings()-t-shirt-(red)"),
+                        List.of("Sauce Labs Backpack", "Sauce Labs Bike Light",
+                                "Sauce Labs Bolt T-Shirt", "Sauce Labs Fleece Jacket",
+                                "Sauce Labs Onesie", "Test.allTheThings() T-Shirt (Red)"),
+                        List.of(29.99, 9.99, 15.99, 49.99, 7.99, 15.99),
+                        129.94, 10.40, 140.34},
+        };
+    }
+
+    @Test(dataProvider = "overviewCarts",
+            description = "TC-SD-62..65 Overview line items and tax/total rounding for varied carts")
+    public void overviewItemsAndTotals(List<String> productIds, List<String> expectedNames,
+                                       List<Double> expectedPrices, double expectedItemTotal,
+                                       double expectedTax, double expectedGrandTotal) {
+        CheckoutPage checkout = startCheckout(productIds.toArray(new String[0]));
+        checkout.fillInformation("Mahmod", "QA", "12345");
+        checkout.continueCheckout();
+
+        Assert.assertEquals(checkout.title(), "Checkout: Overview");
+        Assert.assertEquals(checkout.overviewItemNames(), expectedNames,
+                "Overview should list exactly the cart items");
+        Assert.assertEquals(checkout.overviewItemPrices(), expectedPrices,
+                "Overview prices should match the catalogue prices");
+        Assert.assertEquals(checkout.overviewItemQuantities(),
+                expectedNames.stream().map(name -> "1").toList(),
+                "Every overview quantity should be 1");
+        Assert.assertEquals(checkout.itemTotal(), expectedItemTotal, 0.001,
+                "Item total for " + expectedNames);
+        Assert.assertEquals(checkout.tax(), expectedTax, 0.001,
+                "8% tax rounded to cents for " + expectedNames);
+        Assert.assertEquals(checkout.grandTotal(), expectedGrandTotal, 0.001,
+                "Grand total for " + expectedNames);
+    }
+
+    @Test(description = "TC-SD-66 Cancel on the overview keeps the cart contents intact")
+    public void cancelFromStepTwoKeepsCart() {
+        CheckoutPage checkout = startCheckout("sauce-labs-backpack");
+        checkout.fillInformation("Mahmod", "QA", "12345");
+        checkout.continueCheckout();
+        Assert.assertEquals(checkout.title(), "Checkout: Overview");
+
+        checkout.cancel();
+        InventoryPage inventory = new InventoryPage(driver);
+        Assert.assertTrue(inventory.isLoaded(),
+                "Overview Cancel should return to Products");
+        Assert.assertEquals(inventory.cartBadge(), "1",
+                "Badge should still show the item after cancelling");
+
+        CartPage cart = inventory.openCart();
+        Assert.assertEquals(cart.itemCount(), 1);
+        Assert.assertEquals(cart.itemNames(), List.of("Sauce Labs Backpack"),
+                "Item should still be in the cart after cancelling the overview");
     }
 }

@@ -10,8 +10,8 @@ import org.testng.annotations.Test;
 import java.util.List;
 
 /**
- * Inventory coverage: TC-SD-16..32 (see TEST_CASES.md).
- * 4 test methods, 17 executions including data-provider rows.
+ * Inventory coverage: TC-SD-16..32 and TC-SD-54..58 (see TEST_CASES.md).
+ * 9 test methods, 22 executions including data-provider rows.
  */
 public class InventoryTest extends BaseTest {
 
@@ -118,5 +118,92 @@ public class InventoryTest extends BaseTest {
         Assert.assertEquals(inventory.cartBadge(), "6", "Badge with all 6 products in cart");
         ALL_PRODUCT_IDS.forEach(inventory::removeFromCart);
         Assert.assertFalse(inventory.hasCartBadge(), "Badge should be gone after removing all");
+    }
+
+    @Test(description = "TC-SD-54 Add to cart from the product detail page; state kept back on Products")
+    public void addFromProductDetail() {
+        InventoryPage inventory = loginAsStandardUser();
+        ProductDetailPage detail = inventory.openProduct("Sauce Labs Bike Light");
+        Assert.assertFalse(detail.isRemoveButtonShown(),
+                "Detail button should start as Add to cart");
+        Assert.assertFalse(detail.hasCartBadge(), "Badge should be hidden for an empty cart");
+
+        detail.addToCart();
+        Assert.assertEquals(detail.cartBadge(), "1", "Badge after adding from the detail page");
+        Assert.assertTrue(detail.isRemoveButtonShown(),
+                "Detail button should flip to Remove after adding");
+
+        InventoryPage back = detail.backToProducts();
+        Assert.assertTrue(back.isLoaded(), "Back should return to Products");
+        Assert.assertEquals(back.cartBadge(), "1", "Cart should be kept after Back");
+        Assert.assertTrue(back.isRemoveButtonShown("sauce-labs-bike-light"),
+                "Bike Light button should still read Remove on Products");
+    }
+
+    @Test(description = "TC-SD-55 Remove from the product detail page; state kept back on Products")
+    public void removeFromProductDetail() {
+        InventoryPage inventory = loginAsStandardUser();
+        inventory.addToCart("sauce-labs-backpack");
+        Assert.assertEquals(inventory.cartBadge(), "1");
+
+        ProductDetailPage detail = inventory.openProduct("Sauce Labs Backpack");
+        Assert.assertTrue(detail.isRemoveButtonShown(),
+                "Detail button should read Remove for a product already in the cart");
+
+        detail.removeFromCart();
+        Assert.assertFalse(detail.hasCartBadge(),
+                "Badge should disappear after removing from the detail page");
+        Assert.assertFalse(detail.isRemoveButtonShown(),
+                "Detail button should flip back to Add to cart");
+
+        InventoryPage back = detail.backToProducts();
+        Assert.assertFalse(back.hasCartBadge(), "Cart should stay empty after Back");
+        Assert.assertFalse(back.isRemoveButtonShown("sauce-labs-backpack"),
+                "Backpack button should read Add to cart again on Products");
+    }
+
+    @Test(description = "TC-SD-56 Sorting the list preserves the cart contents and button state")
+    public void sortingPreservesCart() {
+        InventoryPage inventory = loginAsStandardUser();
+        inventory.addToCart("sauce-labs-backpack");
+        Assert.assertEquals(inventory.cartBadge(), "1");
+
+        inventory.sortBy("hilo");
+        Assert.assertEquals(inventory.productNames().get(0), "Sauce Labs Fleece Jacket",
+                "Price high-to-low should put the Fleece Jacket first");
+        Assert.assertEquals(inventory.cartBadge(), "1",
+                "Badge should survive re-sorting");
+        Assert.assertTrue(inventory.isRemoveButtonShown("sauce-labs-backpack"),
+                "Backpack should still be in the cart after re-sorting");
+    }
+
+    @Test(description = "TC-SD-57 Cart contents survive a page refresh")
+    public void cartSurvivesRefresh() {
+        InventoryPage inventory = loginAsStandardUser();
+        inventory.addToCart("sauce-labs-backpack");
+        inventory.addToCart("sauce-labs-onesie");
+        Assert.assertEquals(inventory.cartBadge(), "2");
+
+        driver.navigate().refresh();
+        Assert.assertTrue(inventory.isLoaded(), "Products should reload after refresh");
+        Assert.assertEquals(inventory.cartBadge(), "2",
+                "Badge should still show 2 after refresh");
+        Assert.assertTrue(inventory.isRemoveButtonShown("sauce-labs-backpack"),
+                "Backpack should still be in the cart after refresh");
+        Assert.assertTrue(inventory.isRemoveButtonShown("sauce-labs-onesie"),
+                "Onesie should still be in the cart after refresh");
+    }
+
+    @Test(description = "TC-SD-58 problem_user known seeded defect: all product images are the same placeholder")
+    public void problemUserBrokenImages() {
+        // Characterisation of the site's intentional problem_user defect:
+        // every product image is the same placeholder file. If the demo
+        // site ever fixes it, this test failing is the signal to update it.
+        InventoryPage inventory = loginAs("problem_user");
+        List<String> imageSources = inventory.productImageSources();
+        Assert.assertEquals(imageSources.size(), 6, "Six product images expected");
+        Assert.assertEquals(imageSources.stream().distinct().count(), 1L,
+                "problem_user is seeded so all 6 images share one placeholder src, got: "
+                        + imageSources);
     }
 }

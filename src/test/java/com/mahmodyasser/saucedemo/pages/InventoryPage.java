@@ -20,6 +20,7 @@ public class InventoryPage {
     private static final By CART_BADGE = By.className("shopping_cart_badge");
     private static final By CART_LINK = By.className("shopping_cart_link");
     private static final By SORT_DROPDOWN = By.className("product_sort_container");
+    private static final By ITEM_IMAGE = By.cssSelector(".inventory_item_img img");
 
     private final WebDriver driver;
     private final WebDriverWait wait;
@@ -52,6 +53,13 @@ public class InventoryPage {
     public List<Double> productPrices() {
         return driver.findElements(ITEM_PRICE).stream()
                 .map(e -> Double.parseDouble(e.getText().replace("$", "")))
+                .toList();
+    }
+
+    /** Product image URLs in display order (problem_user seeds a broken-image defect). */
+    public List<String> productImageSources() {
+        return driver.findElements(ITEM_IMAGE).stream()
+                .map(e -> e.getAttribute("src"))
                 .toList();
     }
 

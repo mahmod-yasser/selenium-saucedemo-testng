@@ -5,7 +5,10 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import org.openqa.selenium.WebElement;
+
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Page object covering the three checkout screens: your information
@@ -29,6 +32,9 @@ public class CheckoutPage {
     private static final By COMPLETE_HEADER = By.className("complete-header");
     private static final By COMPLETE_TEXT = By.className("complete-text");
     private static final By BACK_HOME_BUTTON = By.id("back-to-products");
+    private static final By OVERVIEW_ITEM_NAME = By.className("inventory_item_name");
+    private static final By OVERVIEW_ITEM_PRICE = By.className("inventory_item_price");
+    private static final By OVERVIEW_ITEM_QUANTITY = By.className("cart_quantity");
 
     private final WebDriver driver;
     private final WebDriverWait wait;
@@ -63,6 +69,25 @@ public class CheckoutPage {
     }
 
     // --- Overview (step two) -------------------------------------------------
+
+    /** Names of the line items listed on the overview, in display order. */
+    public List<String> overviewItemNames() {
+        return driver.findElements(OVERVIEW_ITEM_NAME).stream()
+                .map(WebElement::getText).toList();
+    }
+
+    /** Prices of the line items listed on the overview, in display order. */
+    public List<Double> overviewItemPrices() {
+        return driver.findElements(OVERVIEW_ITEM_PRICE).stream()
+                .map(e -> Double.parseDouble(e.getText().replace("$", "")))
+                .toList();
+    }
+
+    /** Quantities of the line items listed on the overview, in display order. */
+    public List<String> overviewItemQuantities() {
+        return driver.findElements(OVERVIEW_ITEM_QUANTITY).stream()
+                .map(WebElement::getText).toList();
+    }
 
     public double itemTotal() {
         return parseAmount(ITEM_TOTAL);
