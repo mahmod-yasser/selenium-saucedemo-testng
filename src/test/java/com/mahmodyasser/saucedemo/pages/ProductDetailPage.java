@@ -43,10 +43,13 @@ public class ProductDetailPage {
 
     public void addToCart() {
         wait.until(ExpectedConditions.elementToBeClickable(ADD_BUTTON)).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(REMOVE_BUTTON));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(CART_BADGE));
     }
 
     public void removeFromCart() {
         wait.until(ExpectedConditions.elementToBeClickable(REMOVE_BUTTON)).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(ADD_BUTTON));
     }
 
     /** True when the detail button reads "Remove" (product already in cart). */

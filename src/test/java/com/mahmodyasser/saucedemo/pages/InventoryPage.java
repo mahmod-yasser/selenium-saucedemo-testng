@@ -32,12 +32,14 @@ public class InventoryPage {
 
     /** True once the "Products" heading is visible. */
     public boolean isLoaded() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE))
-                .getText().equals("Products");
+        return wait.until(d -> "Products".equals(d.findElement(TITLE).getText()));
     }
 
     public String title() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE)).getText();
+        return wait.until(d -> {
+            String text = d.findElement(TITLE).getText();
+            return text.isBlank() ? null : text;
+        });
     }
 
     public int productCount() {
@@ -75,10 +77,13 @@ public class InventoryPage {
 
     public void addToCart(String productId) {
         wait.until(ExpectedConditions.elementToBeClickable(By.id("add-to-cart-" + productId))).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("remove-" + productId)));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(CART_BADGE));
     }
 
     public void removeFromCart(String productId) {
         wait.until(ExpectedConditions.elementToBeClickable(By.id("remove-" + productId))).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("add-to-cart-" + productId)));
     }
 
     /** After adding, the product's button flips from "Add to cart" to "Remove". */
@@ -108,7 +113,8 @@ public class InventoryPage {
     }
 
     public CartPage openCart() {
-        driver.findElement(CART_LINK).click();
+        wait.until(ExpectedConditions.elementToBeClickable(CART_LINK)).click();
+        wait.until(ExpectedConditions.urlContains("/cart.html"));
         return new CartPage(driver);
     }
 }

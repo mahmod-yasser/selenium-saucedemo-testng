@@ -1,6 +1,7 @@
 package com.mahmodyasser.saucedemo.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -28,7 +29,13 @@ public class MenuPage {
 
     public void openMenu() {
         wait.until(ExpectedConditions.elementToBeClickable(OPEN_BUTTON)).click();
-        wait.until(ExpectedConditions.elementToBeClickable(LOGOUT_LINK));
+        wait.until(d -> "false".equals(d.findElement(MENU_WRAP).getAttribute("aria-hidden")));
+    }
+
+    private void clickLink(By locator) {
+        wait.until(ExpectedConditions.presenceOfElementLocated(locator));
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].click();", driver.findElement(locator));
     }
 
     public void closeMenu() {
@@ -42,24 +49,29 @@ public class MenuPage {
     }
 
     public boolean isLogoutVisible() {
-        return driver.findElement(LOGOUT_LINK).isDisplayed();
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(LOGOUT_LINK))
+                    .isDisplayed();
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return false;
+        }
     }
 
     public void clickAllItems() {
-        wait.until(ExpectedConditions.elementToBeClickable(ALL_ITEMS_LINK)).click();
+        clickLink(ALL_ITEMS_LINK);
     }
 
     /** About leaves the demo site and lands on saucelabs.com. */
     public void clickAbout() {
-        wait.until(ExpectedConditions.elementToBeClickable(ABOUT_LINK)).click();
+        clickLink(ABOUT_LINK);
     }
 
     public void clickLogout() {
-        wait.until(ExpectedConditions.elementToBeClickable(LOGOUT_LINK)).click();
+        clickLink(LOGOUT_LINK);
     }
 
     /** Reset App State clears the cart (badge disappears). */
     public void clickResetAppState() {
-        wait.until(ExpectedConditions.elementToBeClickable(RESET_LINK)).click();
+        clickLink(RESET_LINK);
     }
 }

@@ -45,7 +45,10 @@ public class CheckoutPage {
     }
 
     public String title() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE)).getText();
+        return wait.until(d -> {
+            String text = d.findElement(TITLE).getText();
+            return text.isBlank() ? null : text;
+        });
     }
 
     /** Fills the step-one form; pass "" to leave a field empty. */
@@ -57,11 +60,15 @@ public class CheckoutPage {
 
     public void continueCheckout() {
         wait.until(ExpectedConditions.elementToBeClickable(CONTINUE_BUTTON)).click();
+        wait.until(d -> d.getCurrentUrl().contains("checkout-step-two")
+                || !d.findElements(ERROR).isEmpty());
     }
 
     /** Cancel exists on both step one (back to cart) and step two (back to products). */
     public void cancel() {
+        String before = driver.getCurrentUrl();
         wait.until(ExpectedConditions.elementToBeClickable(CANCEL_BUTTON)).click();
+        wait.until(d -> !d.getCurrentUrl().equals(before));
     }
 
     public String errorText() {
