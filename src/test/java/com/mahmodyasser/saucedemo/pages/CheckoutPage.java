@@ -1,0 +1,110 @@
+package com.mahmodyasser.saucedemo.pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+
+/**
+ * Page object covering the three checkout screens: your information
+ * (step one), overview (step two) and the order-complete page.
+ */
+public class CheckoutPage {
+
+    private static final By TITLE = By.className("title");
+    private static final By FIRST_NAME = By.id("first-name");
+    private static final By LAST_NAME = By.id("last-name");
+    private static final By POSTAL_CODE = By.id("postal-code");
+    private static final By CONTINUE_BUTTON = By.id("continue");
+    private static final By CANCEL_BUTTON = By.id("cancel");
+    private static final By FINISH_BUTTON = By.id("finish");
+    private static final By ERROR = By.cssSelector("[data-test='error']");
+    private static final By ITEM_TOTAL = By.className("summary_subtotal_label");
+    private static final By TAX = By.className("summary_tax_label");
+    private static final By GRAND_TOTAL = By.className("summary_total_label");
+    private static final By PAYMENT_INFO = By.cssSelector("[data-test='payment-info-value']");
+    private static final By SHIPPING_INFO = By.cssSelector("[data-test='shipping-info-value']");
+    private static final By COMPLETE_HEADER = By.className("complete-header");
+    private static final By COMPLETE_TEXT = By.className("complete-text");
+    private static final By BACK_HOME_BUTTON = By.id("back-to-products");
+
+    private final WebDriver driver;
+    private final WebDriverWait wait;
+
+    public CheckoutPage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+    }
+
+    public String title() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE)).getText();
+    }
+
+    /** Fills the step-one form; pass "" to leave a field empty. */
+    public void fillInformation(String firstName, String lastName, String postalCode) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(FIRST_NAME)).sendKeys(firstName);
+        driver.findElement(LAST_NAME).sendKeys(lastName);
+        driver.findElement(POSTAL_CODE).sendKeys(postalCode);
+    }
+
+    public void continueCheckout() {
+        wait.until(ExpectedConditions.elementToBeClickable(CONTINUE_BUTTON)).click();
+    }
+
+    /** Cancel exists on both step one (back to cart) and step two (back to products). */
+    public void cancel() {
+        wait.until(ExpectedConditions.elementToBeClickable(CANCEL_BUTTON)).click();
+    }
+
+    public String errorText() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(ERROR)).getText();
+    }
+
+    // --- Overview (step two) -------------------------------------------------
+
+    public double itemTotal() {
+        return parseAmount(ITEM_TOTAL);
+    }
+
+    public double tax() {
+        return parseAmount(TAX);
+    }
+
+    public double grandTotal() {
+        return parseAmount(GRAND_TOTAL);
+    }
+
+    public String paymentInfo() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(PAYMENT_INFO)).getText();
+    }
+
+    public String shippingInfo() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(SHIPPING_INFO)).getText();
+    }
+
+    public void finish() {
+        wait.until(ExpectedConditions.elementToBeClickable(FINISH_BUTTON)).click();
+    }
+
+    // --- Order complete ------------------------------------------------------
+
+    public String completeHeader() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(COMPLETE_HEADER)).getText();
+    }
+
+    public String completeText() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(COMPLETE_TEXT)).getText();
+    }
+
+    public InventoryPage backHome() {
+        wait.until(ExpectedConditions.elementToBeClickable(BACK_HOME_BUTTON)).click();
+        return new InventoryPage(driver);
+    }
+
+    private double parseAmount(By locator) {
+        String text = wait.until(ExpectedConditions.visibilityOfElementLocated(locator)).getText();
+        return Double.parseDouble(text.substring(text.indexOf('$') + 1));
+    }
+}

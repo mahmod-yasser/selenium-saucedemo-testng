@@ -1,16 +1,106 @@
 package com.mahmodyasser.saucedemo.pages;
-import org.openqa.selenium.*;
-import org.openqa.selenium.support.ui.*;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 import java.util.List;
+
+/** Page object for the Products (inventory) page shown after login. */
 public class InventoryPage {
-    private final WebDriver driver; private final WebDriverWait wait;
-    public InventoryPage(WebDriver d){driver=d;wait=new WebDriverWait(d,java.time.Duration.ofSeconds(20));}
-    public boolean isLoaded(){return wait.until(ExpectedConditions.visibilityOfElementLocated(By.className("title"))).getText().equals("Products");}
-    public int productCount(){return driver.findElements(By.className("inventory_item")).size();}
-    public void addToCart(String id){driver.findElement(By.id("add-to-cart-"+id)).click();}
-    public void removeFromCart(String id){driver.findElement(By.id("remove-"+id)).click();}
-    public String cartBadge(){List<WebElement> b=driver.findElements(By.className("shopping_cart_badge"));return b.isEmpty()?"0":b.get(0).getText();}
-    public void sortBy(String value){new Select(driver.findElement(By.className("product_sort_container"))).selectByValue(value);}
-    public double firstPrice(){return Double.parseDouble(driver.findElements(By.className("inventory_item_price")).get(0).getText().replace("$",""));}
-    public void openCart(){driver.findElement(By.className("shopping_cart_link")).click();}
+
+    private static final By TITLE = By.className("title");
+    private static final By ITEM = By.className("inventory_item");
+    private static final By ITEM_NAME = By.className("inventory_item_name");
+    private static final By ITEM_PRICE = By.className("inventory_item_price");
+    private static final By CART_BADGE = By.className("shopping_cart_badge");
+    private static final By CART_LINK = By.className("shopping_cart_link");
+    private static final By SORT_DROPDOWN = By.className("product_sort_container");
+
+    private final WebDriver driver;
+    private final WebDriverWait wait;
+
+    public InventoryPage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+    }
+
+    /** True once the "Products" heading is visible. */
+    public boolean isLoaded() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE))
+                .getText().equals("Products");
+    }
+
+    public String title() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE)).getText();
+    }
+
+    public int productCount() {
+        return driver.findElements(ITEM).size();
+    }
+
+    /** Product names in the order currently displayed. */
+    public List<String> productNames() {
+        return driver.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
+    }
+
+    /** Product prices in the order currently displayed. */
+    public List<Double> productPrices() {
+        return driver.findElements(ITEM_PRICE).stream()
+                .map(e -> Double.parseDouble(e.getText().replace("$", "")))
+                .toList();
+    }
+
+    /** Price shown for one named product; fails loudly if it is not listed. */
+    public double priceForProduct(String productName) {
+        for (WebElement item : driver.findElements(ITEM)) {
+            if (item.findElement(ITEM_NAME).getText().equals(productName)) {
+                return Double.parseDouble(item.findElement(ITEM_PRICE).getText().replace("$", ""));
+            }
+        }
+        throw new AssertionError("Product not listed on inventory page: " + productName);
+    }
+
+    public void addToCart(String productId) {
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("add-to-cart-" + productId))).click();
+    }
+
+    public void removeFromCart(String productId) {
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("remove-" + productId))).click();
+    }
+
+    /** After adding, the product's button flips from "Add to cart" to "Remove". */
+    public boolean isRemoveButtonShown(String productId) {
+        return !driver.findElements(By.id("remove-" + productId)).isEmpty();
+    }
+
+    /** Badge text, or "0" when no badge is rendered (empty cart). */
+    public String cartBadge() {
+        List<WebElement> badges = driver.findElements(CART_BADGE);
+        return badges.isEmpty() ? "0" : badges.get(0).getText();
+    }
+
+    public boolean hasCartBadge() {
+        return !driver.findElements(CART_BADGE).isEmpty();
+    }
+
+    /** Sort values: az, za, lohi (price low to high), hilo (price high to low). */
+    public void sortBy(String value) {
+        new Select(driver.findElement(SORT_DROPDOWN)).selectByValue(value);
+    }
+
+    /** Opens a product's detail page by clicking its name. */
+    public ProductDetailPage openProduct(String productName) {
+        wait.until(ExpectedConditions.elementToBeClickable(By.linkText(productName))).click();
+        return new ProductDetailPage(driver);
+    }
+
+    public CartPage openCart() {
+        driver.findElement(CART_LINK).click();
+        return new CartPage(driver);
+    }
 }

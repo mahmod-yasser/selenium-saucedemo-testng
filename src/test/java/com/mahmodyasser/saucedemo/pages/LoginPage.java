@@ -1,14 +1,62 @@
 package com.mahmodyasser.saucedemo.pages;
-import org.openqa.selenium.*;
-import org.openqa.selenium.support.ui.*;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+
+/** Page object for the SauceDemo login page (https://www.saucedemo.com/). */
 public class LoginPage {
-    private final WebDriver driver; private final WebDriverWait wait;
-    public LoginPage(WebDriver d){driver=d;wait=new WebDriverWait(d,java.time.Duration.ofSeconds(20));}
-    public LoginPage open(){driver.get("https://www.saucedemo.com/");return this;}
-    public void login(String u,String p){
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("user-name"))).sendKeys(u);
-        driver.findElement(By.id("password")).sendKeys(p);
-        driver.findElement(By.id("login-button")).click();
+
+    private static final By USERNAME = By.id("user-name");
+    private static final By PASSWORD = By.id("password");
+    private static final By LOGIN_BUTTON = By.id("login-button");
+    private static final By ERROR = By.cssSelector("[data-test='error']");
+    private static final By ERROR_CLOSE_BUTTON = By.className("error-button");
+
+    private final WebDriver driver;
+    private final WebDriverWait wait;
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
-    public String errorText(){return wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='error']"))).getText();}
+
+    public LoginPage open() {
+        driver.get("https://www.saucedemo.com/");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(LOGIN_BUTTON));
+        return this;
+    }
+
+    /** Navigates straight to a URL (used for logged-out direct-access checks). */
+    public LoginPage openUrl(String url) {
+        driver.get(url);
+        return this;
+    }
+
+    public void login(String username, String password) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME)).sendKeys(username);
+        driver.findElement(PASSWORD).sendKeys(password);
+        driver.findElement(LOGIN_BUTTON).click();
+    }
+
+    public String errorText() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(ERROR)).getText();
+    }
+
+    public boolean isErrorDisplayed() {
+        return !driver.findElements(ERROR).isEmpty();
+    }
+
+    /** Clicks the X on the error banner and waits for it to disappear. */
+    public void closeError() {
+        wait.until(ExpectedConditions.elementToBeClickable(ERROR_CLOSE_BUTTON)).click();
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(ERROR));
+    }
+
+    public boolean isLoginButtonDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(LOGIN_BUTTON)).isDisplayed();
+    }
 }
