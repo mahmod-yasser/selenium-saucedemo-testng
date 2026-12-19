@@ -51,7 +51,14 @@ public class CartPage {
     }
 
     public void removeItem(String productId) {
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("remove-" + productId))).click();
+        int countBefore = itemCount();
+        By removeButton = By.id("remove-" + productId);
+        wait.until(ExpectedConditions.elementToBeClickable(removeButton)).click();
+        // Wait for the removal to be reflected in the DOM before returning,
+        // so callers never count/assert against a stale list: the item's
+        // Remove button must disappear and the row count must have dropped.
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(removeButton));
+        wait.until(ExpectedConditions.numberOfElementsToBe(ITEM, countBefore - 1));
     }
 
     public InventoryPage continueShopping() {
