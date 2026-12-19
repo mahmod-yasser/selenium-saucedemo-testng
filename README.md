@@ -1,5 +1,8 @@
 # Selenium + Java + TestNG — SauceDemo
 
+[![Tests](https://github.com/mahmod-yasser/selenium-saucedemo-testng/actions/workflows/tests.yml/badge.svg)](https://github.com/mahmod-yasser/selenium-saucedemo-testng/actions/workflows/tests.yml)
+
+
 End-to-end UI automation practice project against the public demo site
 [SauceDemo / Swag Labs](https://www.saucedemo.com/).
 
