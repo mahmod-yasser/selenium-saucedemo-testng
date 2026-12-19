@@ -1,6 +1,7 @@
 package com.mahmodyasser.saucedemo.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -13,6 +14,8 @@ import java.util.List;
 /** Page object for the Products (inventory) page shown after login. */
 public class InventoryPage {
 
+    /** SauceDemo always lists exactly six products. */
+    private static final int EXPECTED_PRODUCT_COUNT = 6;
     private static final By TITLE = By.className("title");
     private static final By ITEM = By.className("inventory_item");
     private static final By ITEM_NAME = By.className("inventory_item_name");
@@ -54,24 +57,42 @@ public class InventoryPage {
 
     /** Product names in the order currently displayed. */
     public List<String> productNames() {
-        // Retry through re-renders: sorting replaces the grid nodes.
-        return wait.until(d -> {
-            try {
-                var names = d.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
-                return names.size() == 6 && names.stream().noneMatch(String::isBlank) ? names : null;
-            } catch (org.openqa.selenium.StaleElementReferenceException e) { return null; }
-        });
+        // Retry through re-renders: sorting replaces the grid nodes. If a
+        // product is missing, fail with what was actually listed instead of
+        // an opaque timeout.
+        try {
+            return wait.until(d -> {
+                try {
+                    var names = d.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
+                    return names.size() == EXPECTED_PRODUCT_COUNT
+                            && names.stream().noneMatch(String::isBlank) ? names : null;
+                } catch (org.openqa.selenium.StaleElementReferenceException e) { return null; }
+            });
+        } catch (TimeoutException e) {
+            var names = driver.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
+            throw new AssertionError("Expected " + EXPECTED_PRODUCT_COUNT
+                    + " products on the inventory page but found " + names.size()
+                    + ": " + names, e);
+        }
     }
 
     /** Product prices in the order currently displayed. */
     public List<Double> productPrices() {
-        return wait.until(d -> {
-            try {
-                var prices = d.findElements(ITEM_PRICE).stream()
-                        .map(e -> Double.parseDouble(e.getText().replace("$", ""))).toList();
-                return prices.size() == 6 ? prices : null;
-            } catch (org.openqa.selenium.StaleElementReferenceException e) { return null; }
-        });
+        try {
+            return wait.until(d -> {
+                try {
+                    var prices = d.findElements(ITEM_PRICE).stream()
+                            .map(e -> Double.parseDouble(e.getText().replace("$", ""))).toList();
+                    return prices.size() == EXPECTED_PRODUCT_COUNT ? prices : null;
+                } catch (org.openqa.selenium.StaleElementReferenceException e) { return null; }
+            });
+        } catch (TimeoutException e) {
+            var prices = driver.findElements(ITEM_PRICE).stream()
+                    .map(WebElement::getText).toList();
+            throw new AssertionError("Expected " + EXPECTED_PRODUCT_COUNT
+                    + " product prices on the inventory page but found "
+                    + prices.size() + ": " + prices, e);
+        }
     }
 
     /** Product image URLs in display order (problem_user seeds a broken-image defect). */
