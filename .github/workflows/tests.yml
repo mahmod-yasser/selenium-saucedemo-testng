@@ -25,6 +25,8 @@ jobs:
       - name: Set up Chrome
         id: setup-chrome
         uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: "159"
 
       # BaseTest runs headless by default and honours CHROME_BIN;
       # Selenium Manager resolves the matching ChromeDriver.
