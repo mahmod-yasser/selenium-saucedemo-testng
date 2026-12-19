@@ -52,6 +52,11 @@ public class BaseTest {
         }
     }
 
+    /** Current driver, for listeners (e.g. screenshot on failure). */
+    public WebDriver getDriver() {
+        return driver;
+    }
+
     /** Logs in with the given user and returns the inventory page object. */
     protected InventoryPage loginAs(String username) {
         new LoginPage(driver).open().login(username, PASSWORD);
