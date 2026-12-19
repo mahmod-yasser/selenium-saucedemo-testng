@@ -54,16 +54,24 @@ public class InventoryPage {
 
     /** Product names in the order currently displayed. */
     public List<String> productNames() {
-        waitForItems();
-        return driver.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
+        // Retry through re-renders: sorting replaces the grid nodes.
+        return wait.until(d -> {
+            try {
+                var names = d.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
+                return names.size() == 6 && names.stream().noneMatch(String::isBlank) ? names : null;
+            } catch (org.openqa.selenium.StaleElementReferenceException e) { return null; }
+        });
     }
 
     /** Product prices in the order currently displayed. */
     public List<Double> productPrices() {
-        waitForItems();
-        return driver.findElements(ITEM_PRICE).stream()
-                .map(e -> Double.parseDouble(e.getText().replace("$", "")))
-                .toList();
+        return wait.until(d -> {
+            try {
+                var prices = d.findElements(ITEM_PRICE).stream()
+                        .map(e -> Double.parseDouble(e.getText().replace("$", ""))).toList();
+                return prices.size() == 6 ? prices : null;
+            } catch (org.openqa.selenium.StaleElementReferenceException e) { return null; }
+        });
     }
 
     /** Product image URLs in display order (problem_user seeds a broken-image defect). */
@@ -118,7 +126,12 @@ public class InventoryPage {
         sort.selectByValue(value);
         // Explicitly wait until the dropdown actually holds the new value
         // before callers assert on the reordered list.
-        wait.until(d -> value.equals(sort.getFirstSelectedOption().getAttribute("value")));
+        wait.until(d -> {
+            try {
+                return value.equals(new Select(d.findElement(SORT_DROPDOWN))
+                        .getFirstSelectedOption().getAttribute("value"));
+            } catch (org.openqa.selenium.StaleElementReferenceException e) { return false; }
+        });
     }
 
     /** Opens a product's detail page by clicking its name. */
