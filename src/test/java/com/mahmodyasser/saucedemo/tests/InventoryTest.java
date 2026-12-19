@@ -7,6 +7,8 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -78,6 +80,21 @@ public class InventoryTest extends BaseTest {
             description = "TC-SD-22..25 Sorting reorders the full product list (names and prices)")
     public void sortOrders(String sortValue, List<String> expectedNames, List<Double> expectedPrices) {
         InventoryPage inventory = loginAsStandardUser();
+        if ("az".equals(sortValue)) {
+            // A->Z is the page's default order, so asserting it straight
+            // after login would pass even if sorting were broken. First
+            // move the list to the exact reverse (Z->A) and assert that,
+            // then sort A->Z: a no-op/broken sort now fails this test.
+            List<String> reversedNames = new ArrayList<>(expectedNames);
+            Collections.reverse(reversedNames);
+            List<Double> reversedPrices = new ArrayList<>(expectedPrices);
+            Collections.reverse(reversedPrices);
+            inventory.sortBy("za");
+            Assert.assertEquals(inventory.productNames(), reversedNames,
+                    "Precondition: Z->A name order before sorting A->Z");
+            Assert.assertEquals(inventory.productPrices(), reversedPrices,
+                    "Precondition: Z->A price order before sorting A->Z");
+        }
         inventory.sortBy(sortValue);
         Assert.assertEquals(inventory.productNames(), expectedNames,
                 "Full name order for sort " + sortValue);
