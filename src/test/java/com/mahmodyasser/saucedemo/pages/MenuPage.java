@@ -1,10 +1,15 @@
 package com.mahmodyasser.saucedemo.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+
+import org.testng.Reporter;
 
 import java.time.Duration;
 
@@ -33,9 +38,22 @@ public class MenuPage {
     }
 
     private void clickLink(By locator) {
-        wait.until(ExpectedConditions.presenceOfElementLocated(locator));
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].click();", driver.findElement(locator));
+        // Native click first: it exercises the same visibility/interactability
+        // checks a real user hits. The burger-menu slide-in animation can
+        // briefly intercept clicks, so JS is kept only as a fallback for
+        // that case -- and every fallback is logged, never silent, so a
+        // genuinely unclickable link still shows up in the report.
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
+        } catch (ElementClickInterceptedException | TimeoutException e) {
+            WebElement link = wait.until(
+                    ExpectedConditions.presenceOfElementLocated(locator));
+            String message = "JS click fallback used for menu link " + locator
+                    + " (native click failed: " + e.getClass().getSimpleName() + ")";
+            Reporter.log(message, true);
+            System.err.println(message);
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", link);
+        }
     }
 
     public void closeMenu() {
