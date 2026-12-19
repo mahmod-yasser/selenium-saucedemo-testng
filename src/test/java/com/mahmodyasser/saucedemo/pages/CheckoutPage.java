@@ -46,8 +46,11 @@ public class CheckoutPage {
 
     public String title() {
         return wait.until(d -> {
-            String text = d.findElement(TITLE).getText();
-            return text.isBlank() ? null : text;
+            try {
+                String text = d.findElement(TITLE).getText();
+                return text.isBlank() ? null : text;
+            } catch (org.openqa.selenium.StaleElementReferenceException
+                     | org.openqa.selenium.NoSuchElementException e) { return null; }
         });
     }
 
@@ -139,7 +142,13 @@ public class CheckoutPage {
     }
 
     private double parseAmount(By locator) {
-        String text = wait.until(ExpectedConditions.visibilityOfElementLocated(locator)).getText();
-        return Double.parseDouble(text.substring(text.indexOf('$') + 1));
+        return wait.until(d -> {
+            try {
+                String text = d.findElement(locator).getText();
+                return text.contains("$")
+                        ? Double.parseDouble(text.substring(text.indexOf('$') + 1)) : null;
+            } catch (org.openqa.selenium.StaleElementReferenceException
+                     | org.openqa.selenium.NoSuchElementException e) { return null; }
+        });
     }
 }
