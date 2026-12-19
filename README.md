@@ -18,7 +18,7 @@ once per data-provider row). Full scenario list in [TEST_CASES.md](TEST_CASES.md
 
 ## Tech
 
-Java 17 · Selenium WebDriver 4.21 · TestNG 7.10 · Maven · Page Object Model
+Java 17 · Selenium WebDriver 4.55 · TestNG 7.10 · Maven · Page Object Model
 (`pages/` — Login, Inventory, ProductDetail, Cart, Checkout, Menu; `tests/`;
 `base/` with a fresh headless Chrome per test). Selenium Manager resolves
 ChromeDriver automatically.
