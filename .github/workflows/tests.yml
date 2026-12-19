@@ -26,14 +26,14 @@ jobs:
         id: setup-chrome
         uses: browser-actions/setup-chrome@v1
         with:
-          chrome-version: "159"
+          install-chromedriver: true
 
       # BaseTest runs headless by default and honours CHROME_BIN;
       # Selenium Manager resolves the matching ChromeDriver.
       - name: Run tests with Maven
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-        run: mvn -B test
+        run: mvn -B test -Dwebdriver.chrome.driver=${{ steps.setup-chrome.outputs.chromedriver-path }}
 
       - name: Upload failure screenshots and reports
         if: failure()
