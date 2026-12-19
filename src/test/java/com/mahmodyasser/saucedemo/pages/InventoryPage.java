@@ -42,17 +42,25 @@ public class InventoryPage {
         });
     }
 
+    /** Explicit wait so counting/listing never runs before the grid renders. */
+    private void waitForItems() {
+        wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(ITEM, 0));
+    }
+
     public int productCount() {
+        waitForItems();
         return driver.findElements(ITEM).size();
     }
 
     /** Product names in the order currently displayed. */
     public List<String> productNames() {
+        waitForItems();
         return driver.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
     }
 
     /** Product prices in the order currently displayed. */
     public List<Double> productPrices() {
+        waitForItems();
         return driver.findElements(ITEM_PRICE).stream()
                 .map(e -> Double.parseDouble(e.getText().replace("$", "")))
                 .toList();
@@ -60,6 +68,7 @@ public class InventoryPage {
 
     /** Product image URLs in display order (problem_user seeds a broken-image defect). */
     public List<String> productImageSources() {
+        waitForItems();
         return driver.findElements(ITEM_IMAGE).stream()
                 .map(e -> e.getAttribute("src"))
                 .toList();
@@ -67,6 +76,7 @@ public class InventoryPage {
 
     /** Price shown for one named product; fails loudly if it is not listed. */
     public double priceForProduct(String productName) {
+        waitForItems();
         for (WebElement item : driver.findElements(ITEM)) {
             if (item.findElement(ITEM_NAME).getText().equals(productName)) {
                 return Double.parseDouble(item.findElement(ITEM_PRICE).getText().replace("$", ""));
@@ -103,7 +113,12 @@ public class InventoryPage {
 
     /** Sort values: az, za, lohi (price low to high), hilo (price high to low). */
     public void sortBy(String value) {
-        new Select(driver.findElement(SORT_DROPDOWN)).selectByValue(value);
+        Select sort = new Select(
+                wait.until(ExpectedConditions.elementToBeClickable(SORT_DROPDOWN)));
+        sort.selectByValue(value);
+        // Explicitly wait until the dropdown actually holds the new value
+        // before callers assert on the reordered list.
+        wait.until(d -> value.equals(sort.getFirstSelectedOption().getAttribute("value")));
     }
 
     /** Opens a product's detail page by clicking its name. */

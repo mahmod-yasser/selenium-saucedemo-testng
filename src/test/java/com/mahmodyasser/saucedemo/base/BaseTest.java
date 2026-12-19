@@ -41,7 +41,9 @@ public class BaseTest {
             options.setBinary(bin);
         }
         driver = new ChromeDriver(options); // Selenium Manager resolves the driver
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+        // Explicit waits only: no implicit wait, so waits never mix/compound
+        // unpredictably (Selenium docs warn against combining the two).
+        // Page objects wait explicitly before counting/listing elements.
         wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
 

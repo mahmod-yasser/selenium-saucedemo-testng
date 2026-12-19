@@ -32,21 +32,27 @@ public class CartPage {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE)).getText();
     }
 
+    // Counting/listing waits for the cart page itself first (an empty cart
+    // is valid, so waiting for items would time out on a correct page).
     public int itemCount() {
+        title();
         return driver.findElements(ITEM).size();
     }
 
     public List<String> itemNames() {
+        title();
         return driver.findElements(ITEM_NAME).stream().map(WebElement::getText).toList();
     }
 
     public List<Double> itemPrices() {
+        title();
         return driver.findElements(ITEM_PRICE).stream()
                 .map(e -> Double.parseDouble(e.getText().replace("$", "")))
                 .toList();
     }
 
     public List<String> itemQuantities() {
+        title();
         return driver.findElements(ITEM_QUANTITY).stream().map(WebElement::getText).toList();
     }
 

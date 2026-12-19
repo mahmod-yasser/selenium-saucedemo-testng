@@ -42,10 +42,10 @@ public class LoginPage {
         var usernameField = wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME));
         usernameField.clear();
         usernameField.sendKeys(username);
-        var passwordField = driver.findElement(PASSWORD);
+        var passwordField = wait.until(ExpectedConditions.visibilityOfElementLocated(PASSWORD));
         passwordField.clear();
         passwordField.sendKeys(password);
-        driver.findElement(LOGIN_BUTTON).click();
+        wait.until(ExpectedConditions.elementToBeClickable(LOGIN_BUTTON)).click();
     }
 
     public String errorText() {

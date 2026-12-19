@@ -63,7 +63,9 @@ public class MenuPage {
 
     /** The react-burger-menu wrapper exposes aria-hidden=false while open. */
     public boolean isMenuOpen() {
-        return "false".equals(driver.findElement(MENU_WRAP).getAttribute("aria-hidden"));
+        return "false".equals(wait.until(
+                ExpectedConditions.presenceOfElementLocated(MENU_WRAP))
+                .getAttribute("aria-hidden"));
     }
 
     public boolean isLogoutVisible() {

@@ -30,7 +30,7 @@ mvn test                      # headless Chrome, all 67 executions
 mvn test -Dheadless=false     # watch it run
 ```
 
-On failure, a screenshot is saved to `target/screenshots/` by a TestNG
+Explicit waits only (no implicit wait). On failure, a screenshot is saved to `target/screenshots/` by a TestNG
 listener. GitHub Actions (`.github/workflows/tests.yml`) runs the suite on
 Java 17 with headless Chrome on every push/PR and uploads screenshots +
 Surefire reports as artifacts when a run fails.

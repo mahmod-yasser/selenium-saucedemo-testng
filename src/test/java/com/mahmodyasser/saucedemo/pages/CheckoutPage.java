@@ -54,8 +54,8 @@ public class CheckoutPage {
     /** Fills the step-one form; pass "" to leave a field empty. */
     public void fillInformation(String firstName, String lastName, String postalCode) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(FIRST_NAME)).sendKeys(firstName);
-        driver.findElement(LAST_NAME).sendKeys(lastName);
-        driver.findElement(POSTAL_CODE).sendKeys(postalCode);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(LAST_NAME)).sendKeys(lastName);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(POSTAL_CODE)).sendKeys(postalCode);
     }
 
     public void continueCheckout() {
@@ -79,12 +79,14 @@ public class CheckoutPage {
 
     /** Names of the line items listed on the overview, in display order. */
     public List<String> overviewItemNames() {
+        title();
         return driver.findElements(OVERVIEW_ITEM_NAME).stream()
                 .map(WebElement::getText).toList();
     }
 
     /** Prices of the line items listed on the overview, in display order. */
     public List<Double> overviewItemPrices() {
+        title();
         return driver.findElements(OVERVIEW_ITEM_PRICE).stream()
                 .map(e -> Double.parseDouble(e.getText().replace("$", "")))
                 .toList();
@@ -92,6 +94,7 @@ public class CheckoutPage {
 
     /** Quantities of the line items listed on the overview, in display order. */
     public List<String> overviewItemQuantities() {
+        title();
         return driver.findElements(OVERVIEW_ITEM_QUANTITY).stream()
                 .map(WebElement::getText).toList();
     }
