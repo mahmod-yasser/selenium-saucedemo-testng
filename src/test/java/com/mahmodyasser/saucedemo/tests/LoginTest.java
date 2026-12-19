@@ -89,6 +89,7 @@ public class LoginTest extends BaseTest {
     public void errorBannerCloseButton() {
         LoginPage login = new LoginPage(driver).open();
         login.login(STANDARD_USER, "wrong_password");
+        login.errorText(); // wait for the banner before asserting (no implicit wait)
         Assert.assertTrue(login.isErrorDisplayed(), "Error should be shown first");
         login.closeError();
         Assert.assertFalse(login.isErrorDisplayed(), "Error should be gone after closing");
