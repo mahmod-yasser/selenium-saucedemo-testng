@@ -32,9 +32,34 @@ public class MenuPage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
 
+    private boolean menuAriaHiddenIs(String value) {
+        return wait.until(d -> {
+            try {
+                return value.equals(d.findElement(MENU_WRAP).getAttribute("aria-hidden"));
+            } catch (org.openqa.selenium.StaleElementReferenceException
+                     | org.openqa.selenium.NoSuchElementException e) {
+                return false;
+            }
+        });
+    }
+
+    /** Click that retries through the slide-in animation intercepting it. */
+    private void clickWithRetry(By locator) {
+        wait.until(d -> {
+            try {
+                d.findElement(locator).click();
+                return true;
+            } catch (ElementClickInterceptedException
+                     | org.openqa.selenium.StaleElementReferenceException e) {
+                return false;
+            }
+        });
+    }
+
     public void openMenu() {
-        wait.until(ExpectedConditions.elementToBeClickable(OPEN_BUTTON)).click();
-        wait.until(d -> "false".equals(d.findElement(MENU_WRAP).getAttribute("aria-hidden")));
+        wait.until(ExpectedConditions.elementToBeClickable(OPEN_BUTTON));
+        clickWithRetry(OPEN_BUTTON);
+        menuAriaHiddenIs("false");
     }
 
     private void clickLink(By locator) {
@@ -57,8 +82,9 @@ public class MenuPage {
     }
 
     public void closeMenu() {
-        wait.until(ExpectedConditions.elementToBeClickable(CLOSE_BUTTON)).click();
-        wait.until(d -> "true".equals(d.findElement(MENU_WRAP).getAttribute("aria-hidden")));
+        wait.until(ExpectedConditions.elementToBeClickable(CLOSE_BUTTON));
+        clickWithRetry(CLOSE_BUTTON);
+        menuAriaHiddenIs("true");
     }
 
     /** The react-burger-menu wrapper exposes aria-hidden=false while open. */

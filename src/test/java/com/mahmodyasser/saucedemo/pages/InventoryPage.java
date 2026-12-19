@@ -35,13 +35,27 @@ public class InventoryPage {
 
     /** True once the "Products" heading is visible. */
     public boolean isLoaded() {
-        return wait.until(d -> "Products".equals(d.findElement(TITLE).getText()));
+        // Stale-safe: right after navigation the old page's title node can
+        // go stale mid-read; keep waiting instead of failing the test.
+        return wait.until(d -> {
+            try {
+                return "Products".equals(d.findElement(TITLE).getText());
+            } catch (org.openqa.selenium.StaleElementReferenceException
+                     | org.openqa.selenium.NoSuchElementException e) {
+                return false;
+            }
+        });
     }
 
     public String title() {
         return wait.until(d -> {
-            String text = d.findElement(TITLE).getText();
-            return text.isBlank() ? null : text;
+            try {
+                String text = d.findElement(TITLE).getText();
+                return text.isBlank() ? null : text;
+            } catch (org.openqa.selenium.StaleElementReferenceException
+                     | org.openqa.selenium.NoSuchElementException e) {
+                return null;
+            }
         });
     }
 
