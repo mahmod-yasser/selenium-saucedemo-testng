@@ -4,13 +4,11 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.time.Duration;
 import java.util.List;
 
 /** Page object for the cart page (cart.html). */
-public class CartPage {
+public class CartPage extends BasePage {
 
     private static final By TITLE = By.className("title");
     private static final By ITEM = By.className("cart_item");
@@ -20,12 +18,8 @@ public class CartPage {
     private static final By CONTINUE_SHOPPING = By.id("continue-shopping");
     private static final By CHECKOUT_BUTTON = By.id("checkout");
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
     public CartPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        super(driver);
     }
 
     public String title() {
