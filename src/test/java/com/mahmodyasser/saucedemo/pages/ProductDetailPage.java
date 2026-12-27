@@ -3,12 +3,9 @@ package com.mahmodyasser.saucedemo.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-
-import java.time.Duration;
 
 /** Page object for a single product's detail page (inventory-item.html). */
-public class ProductDetailPage {
+public class ProductDetailPage extends BasePage {
 
     private static final By NAME = By.className("inventory_details_name");
     private static final By DESCRIPTION = By.className("inventory_details_desc");
@@ -20,12 +17,8 @@ public class ProductDetailPage {
     private static final By REMOVE_BUTTON = By.xpath("//button[normalize-space()='Remove']");
     private static final By CART_BADGE = By.className("shopping_cart_badge");
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
     public ProductDetailPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        super(driver);
     }
 
     public String productName() {
