@@ -3,18 +3,16 @@ package com.mahmodyasser.saucedemo.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import org.openqa.selenium.WebElement;
 
-import java.time.Duration;
 import java.util.List;
 
 /**
  * Page object covering the three checkout screens: your information
  * (step one), overview (step two) and the order-complete page.
  */
-public class CheckoutPage {
+public class CheckoutPage extends BasePage {
 
     private static final By TITLE = By.className("title");
     private static final By FIRST_NAME = By.id("first-name");
@@ -36,12 +34,8 @@ public class CheckoutPage {
     private static final By OVERVIEW_ITEM_PRICE = By.className("inventory_item_price");
     private static final By OVERVIEW_ITEM_QUANTITY = By.className("cart_quantity");
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
     public CheckoutPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        super(driver);
     }
 
     public String title() {
