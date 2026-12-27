@@ -68,7 +68,7 @@ public class CartPage extends BasePage {
 
     public CheckoutPage checkout() {
         wait.until(ExpectedConditions.elementToBeClickable(CHECKOUT_BUTTON)).click();
-        wait.until(ExpectedConditions.urlContains("checkout-step-one"));
+        waitForTitle("Checkout: Your Information");
         return new CheckoutPage(driver);
     }
 }
