@@ -171,7 +171,7 @@ public class InventoryPage extends BasePage {
 
     public CartPage openCart() {
         wait.until(ExpectedConditions.elementToBeClickable(CART_LINK)).click();
-        wait.until(ExpectedConditions.urlContains("/cart.html"));
+        waitForTitle("Your Cart");
         return new CartPage(driver);
     }
 }
