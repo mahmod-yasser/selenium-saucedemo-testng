@@ -57,15 +57,16 @@ public class CheckoutPage extends BasePage {
 
     public void continueCheckout() {
         wait.until(ExpectedConditions.elementToBeClickable(CONTINUE_BUTTON)).click();
-        wait.until(d -> d.getCurrentUrl().contains("checkout-step-two")
-                || !d.findElements(ERROR).isEmpty());
+        wait.until(d -> !d.findElements(ERROR).isEmpty()
+                || Boolean.TRUE.equals(ExpectedConditions
+                        .textToBe(TITLE, "Checkout: Overview").apply(d)));
     }
 
     /** Cancel exists on both step one (back to cart) and step two (back to products). */
     public void cancel() {
-        String before = driver.getCurrentUrl();
+        String before = title();
         wait.until(ExpectedConditions.elementToBeClickable(CANCEL_BUTTON)).click();
-        wait.until(d -> !d.getCurrentUrl().equals(before));
+        wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(TITLE, before)));
     }
 
     public String errorText() {
