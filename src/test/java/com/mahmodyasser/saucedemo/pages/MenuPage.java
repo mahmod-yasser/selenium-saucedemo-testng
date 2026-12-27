@@ -7,14 +7,11 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import org.testng.Reporter;
 
-import java.time.Duration;
-
 /** Page object for the burger (side) menu available on every logged-in page. */
-public class MenuPage {
+public class MenuPage extends BasePage {
 
     private static final By OPEN_BUTTON = By.id("react-burger-menu-btn");
     private static final By CLOSE_BUTTON = By.id("react-burger-cross-btn");
@@ -24,12 +21,8 @@ public class MenuPage {
     private static final By LOGOUT_LINK = By.id("logout_sidebar_link");
     private static final By RESET_LINK = By.id("reset_sidebar_link");
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
     public MenuPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        super(driver);
     }
 
     private boolean menuAriaHiddenIs(String value) {

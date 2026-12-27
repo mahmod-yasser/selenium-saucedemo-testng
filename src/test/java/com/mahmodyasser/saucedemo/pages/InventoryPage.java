@@ -6,13 +6,11 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.time.Duration;
 import java.util.List;
 
 /** Page object for the Products (inventory) page shown after login. */
-public class InventoryPage {
+public class InventoryPage extends BasePage {
 
     /** SauceDemo always lists exactly six products. */
     private static final int EXPECTED_PRODUCT_COUNT = 6;
@@ -25,12 +23,8 @@ public class InventoryPage {
     private static final By SORT_DROPDOWN = By.className("product_sort_container");
     private static final By ITEM_IMAGE = By.cssSelector(".inventory_item_img img");
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
     public InventoryPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        super(driver);
     }
 
     /** True once the "Products" heading is visible. */
@@ -177,7 +171,7 @@ public class InventoryPage {
 
     public CartPage openCart() {
         wait.until(ExpectedConditions.elementToBeClickable(CART_LINK)).click();
-        wait.until(ExpectedConditions.urlContains("/cart.html"));
+        waitForTitle("Your Cart");
         return new CartPage(driver);
     }
 }

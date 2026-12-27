@@ -3,12 +3,9 @@ package com.mahmodyasser.saucedemo.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-
-import java.time.Duration;
 
 /** Page object for the SauceDemo login page (https://www.saucedemo.com/). */
-public class LoginPage {
+public class LoginPage extends BasePage {
 
     private static final By USERNAME = By.id("user-name");
     private static final By PASSWORD = By.id("password");
@@ -16,12 +13,8 @@ public class LoginPage {
     private static final By ERROR = By.cssSelector("[data-test='error']");
     private static final By ERROR_CLOSE_BUTTON = By.className("error-button");
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
     public LoginPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        super(driver);
     }
 
     public LoginPage open() {
